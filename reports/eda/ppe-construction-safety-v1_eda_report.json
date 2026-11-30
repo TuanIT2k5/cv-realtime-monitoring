@@ -1,0 +1,72 @@
+{
+  "dataset": "ppe-construction-safety-v1",
+  "nc": 7,
+  "names": {
+    "0": "Gloves",
+    "1": "Helmet",
+    "2": "Non-Helmet",
+    "3": "Person",
+    "4": "Shoes",
+    "5": "Vest",
+    "6": "bare-arms"
+  },
+  "overview": [
+    {
+      "Split": "train",
+      "Images": 9861,
+      "Labels": 9861,
+      "Missing Label": 0,
+      "Orphan Label": 0
+    },
+    {
+      "Split": "valid",
+      "Images": 340,
+      "Labels": 340,
+      "Missing Label": 0,
+      "Orphan Label": 0
+    },
+    {
+      "Split": "test",
+      "Images": 231,
+      "Labels": 231,
+      "Missing Label": 0,
+      "Orphan Label": 0
+    }
+  ],
+  "class_counts": {
+    "train": {
+      "5": 24906,
+      "4": 18401,
+      "3": 28268,
+      "1": 12839,
+      "0": 24036,
+      "6": 3358,
+      "2": 3586
+    },
+    "valid": {
+      "5": 893,
+      "3": 977,
+      "2": 155,
+      "0": 814,
+      "4": 541,
+      "1": 446,
+      "6": 108
+    },
+    "test": {
+      "1": 284,
+      "5": 545,
+      "3": 626,
+      "6": 69,
+      "0": 510,
+      "4": 414,
+      "2": 71
+    }
+  },
+  "cleaning_actions": {
+    "removed_corrupt_images": 0,
+    "removed_orphan_labels": 0,
+    "removed_leakage_files": 0,
+    "fixed_label_files": 0
+  },
+  "applied": false
+}

@@ -1,0 +1,31 @@
+# Cấu hình tọa độ vùng giám sát (tọa độ chuẩn hóa 0.0 - 1.0 theo kích thước khung hình)
+# Dùng scripts/calibrate_zones.py để chọn tọa độ trực quan bằng chuột.
+
+camera_id: "cam_01"
+mode: "traffic" # "traffic" | "ppe"
+
+# Vạch đếm lưu lượng (LineZone - 2 điểm [x, y])
+line_zone:
+  start: [0.1, 0.65]
+  end: [0.9, 0.65]
+
+# Vùng cấm xâm nhập (PolygonZone - danh sách đỉnh [x, y])
+polygon_zone:
+  enabled: false
+  points:
+    - [0.2, 0.4]
+    - [0.8, 0.4]
+    - [0.9, 0.9]
+    - [0.1, 0.9]
+
+# 4 điểm mốc biến đổi phối cảnh (Homography - Bird's-Eye View)
+homography:
+  enabled: false
+  source_points: # 4 điểm trên ảnh CCTV (top-left, top-right, bottom-right, bottom-left)
+    - [0.35, 0.45]
+    - [0.65, 0.45]
+    - [0.90, 0.90]
+    - [0.10, 0.90]
+  target_width_meters: 10.0
+  target_height_meters: 25.0
+  speed_limit_kmh: 60.0
