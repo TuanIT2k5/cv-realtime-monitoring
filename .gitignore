@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Weights & Large Media
+weights/*.pt
+weights/*.onnx
+weights/*.engine
+data/datasets/
+data/raw_videos/*.mp4
+data/raw_videos/*.avi
+data/raw_videos/*.mkv
+data/violation_snapshots/*.jpg
+data/violation_snapshots/*.png
+
+# Database & Logs
+*.db
+*.sqlite3
+logs/
+runs/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env

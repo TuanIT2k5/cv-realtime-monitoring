@@ -1,0 +1,21 @@
+# Cấu hình mô hình AI, Tracker và Bộ lọc chống báo động giả
+
+model:
+  weights_path: "weights/yolov8s.pt" # Có thể đổi sang .onnx hoặc .engine sau khi export
+  device: "cuda"                     # "cuda" | "cpu"
+  imgsz: 640                         # 640 hoặc 1280 (cho vật thể nhỏ ở xa)
+  conf_threshold: 0.35
+  iou_threshold: 0.45
+  target_classes: []                 # Để trống để nhận tất cả classes, hoặc liệt kê ID/tên lớp
+
+tracker:
+  type: "bytetrack"                  # "bytetrack" | "botsort"
+  track_buffer: 30
+  match_thresh: 0.8
+
+alerting:
+  debounce_frames: 15                # Số frame vi phạm liên tiếp trước khi kích hoạt cảnh báo
+  cooldown_seconds: 30               # Thời gian khóa cảnh báo lặp lại trên cùng 1 Tracker ID
+  save_snapshots: true
+  snapshots_dir: "data/violation_snapshots"
+  privacy_blur: false                # Bật/tắt làm mờ khuôn mặt

@@ -1,0 +1,60 @@
+{
+  "dataset": "traffic-detection-v1",
+  "nc": 4,
+  "names": {
+    "0": "car",
+    "1": "container",
+    "2": "motorbike",
+    "3": "passenger_car"
+  },
+  "overview": [
+    {
+      "Split": "train",
+      "Images": 20706,
+      "Labels": 20706,
+      "Missing Label": 0,
+      "Orphan Label": 0
+    },
+    {
+      "Split": "valid",
+      "Images": 1972,
+      "Labels": 1972,
+      "Missing Label": 0,
+      "Orphan Label": 0
+    },
+    {
+      "Split": "test",
+      "Images": 986,
+      "Labels": 986,
+      "Missing Label": 0,
+      "Orphan Label": 0
+    }
+  ],
+  "class_counts": {
+    "train": {
+      "1": 26586,
+      "0": 47505,
+      "2": 146220,
+      "3": 11796
+    },
+    "valid": {
+      "1": 2380,
+      "2": 13865,
+      "0": 4357,
+      "3": 1149
+    },
+    "test": {
+      "3": 514,
+      "2": 6657,
+      "1": 1277,
+      "0": 2151
+    }
+  },
+  "cleaning_actions": {
+    "removed_corrupt_images": 0,
+    "removed_orphan_labels": 0,
+    "removed_leakage_files": 0,
+    "fixed_label_files": 0
+  },
+  "applied": true
+}
