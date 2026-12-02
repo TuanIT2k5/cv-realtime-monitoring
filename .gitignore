@@ -21,6 +21,7 @@ data/raw_videos/*.webm
 data/raw_videos/*.crdownload
 data/violation_snapshots/*.jpg
 data/violation_snapshots/*.png
+reports/*.mp4
 
 # Database & Logs
 *.db
