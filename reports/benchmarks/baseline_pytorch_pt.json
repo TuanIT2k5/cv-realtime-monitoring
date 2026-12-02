@@ -1,0 +1,54 @@
+{
+  "timestamp": "2026-12-03 01:45:41",
+  "model": "weights/yolo11s.pt",
+  "imgsz": 640,
+  "device": "cuda",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_vram_mb": 4096,
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "os": "Windows 11",
+    "python": "3.13.12",
+    "torch": "2.7.1+cu118"
+  },
+  "results": [
+    {
+      "video": "traffic_highway_day.mp4",
+      "resolution": "1280x720",
+      "frames_benchmarked": 150,
+      "inference_ms_mean": 12.4,
+      "inference_ms_p50": 11.71,
+      "inference_ms_p95": 14.71,
+      "inference_fps": 80.66,
+      "tracking_line_ms_mean": 0.78,
+      "annotate_ms_mean": 3.5,
+      "e2e_ms_mean": 40.93,
+      "e2e_fps": 24.43,
+      "peak_vram_mb": 114.4,
+      "in_count": 2,
+      "out_count": 3
+    },
+    {
+      "video": "traffic_angle_2.mp4",
+      "resolution": "1280x720",
+      "frames_benchmarked": 150,
+      "inference_ms_mean": 14.77,
+      "inference_ms_p50": 14.5,
+      "inference_ms_p95": 16.21,
+      "inference_fps": 67.71,
+      "tracking_line_ms_mean": 1.47,
+      "annotate_ms_mean": 4.15,
+      "e2e_ms_mean": 31.03,
+      "e2e_fps": 32.23,
+      "peak_vram_mb": 114.3,
+      "in_count": 2,
+      "out_count": 0
+    }
+  ],
+  "summary": {
+    "avg_inference_ms": 13.59,
+    "avg_inference_fps": 74.19,
+    "avg_e2e_fps": 28.33,
+    "max_vram_mb": 114.4
+  }
+}

@@ -1,12 +1,12 @@
 # Cấu hình mô hình AI, Tracker và Bộ lọc chống báo động giả
 
 model:
-  weights_path: "weights/yolov8s.pt" # Có thể đổi sang .onnx hoặc .engine sau khi export
+  weights_path: "weights/yolo11s.pt" # Có thể đổi sang .onnx hoặc .engine sau khi export
   device: "cuda"                     # "cuda" | "cpu"
   imgsz: 640                         # 640 hoặc 1280 (cho vật thể nhỏ ở xa)
   conf_threshold: 0.35
   iou_threshold: 0.45
-  target_classes: []                 # Để trống để nhận tất cả classes, hoặc liệt kê ID/tên lớp
+  target_classes: []                 # Ví dụ giao thông COCO: ["car", "motorcycle", "bus", "truck", "person"]
 
 tracker:
   type: "bytetrack"                  # "bytetrack" | "botsort"
