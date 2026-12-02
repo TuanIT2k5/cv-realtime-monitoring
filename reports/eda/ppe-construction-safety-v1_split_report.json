@@ -1,0 +1,72 @@
+{
+  "dataset": "ppe-construction-safety-v1",
+  "split_mode": "source",
+  "target_ratios": [
+    0.7,
+    0.2,
+    0.1
+  ],
+  "seed": 42,
+  "total_images": 10432,
+  "total_groups": 1234,
+  "moved_pairs": 3444,
+  "splits": {
+    "train": {
+      "images": 7301,
+      "ratio_pct": 69.99,
+      "num_groups": 865,
+      "groups": [
+        "00004",
+        "00011",
+        "00014",
+        "00016",
+        "00020",
+        "00035",
+        "00037",
+        "00041",
+        "00048",
+        "00049"
+      ]
+    },
+    "valid": {
+      "images": 2087,
+      "ratio_pct": 20.01,
+      "num_groups": 247,
+      "groups": [
+        "00000383",
+        "00027",
+        "00059",
+        "00100",
+        "00105",
+        "00121",
+        "00126",
+        "00137",
+        "00176",
+        "00224"
+      ]
+    },
+    "test": {
+      "images": 1044,
+      "ratio_pct": 10.01,
+      "num_groups": 122,
+      "groups": [
+        "00022",
+        "00113",
+        "00131",
+        "00182",
+        "00212",
+        "00218",
+        "00267",
+        "00272",
+        "00629",
+        "106_JPG"
+      ]
+    }
+  },
+  "verified_leakage": {
+    "train_valid_overlap": 0,
+    "train_test_overlap": 0,
+    "valid_test_overlap": 0
+  },
+  "data_yaml_valid": true
+}
