@@ -1,0 +1,79 @@
+{
+  "dataset": "ppe-construction-safety-v1",
+  "nc": 7,
+  "names": {
+    "0": "Gloves",
+    "1": "Helmet",
+    "2": "Non-Helmet",
+    "3": "Person",
+    "4": "Shoes",
+    "5": "Vest",
+    "6": "bare-arms"
+  },
+  "overview": [
+    {
+      "split": "train",
+      "images": 9861,
+      "labels": 9861,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "empty_labels": 0
+    },
+    {
+      "split": "valid",
+      "images": 340,
+      "labels": 340,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "empty_labels": 0
+    },
+    {
+      "split": "test",
+      "images": 231,
+      "labels": 231,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "empty_labels": 0
+    }
+  ],
+  "integrity": {
+    "corrupt_images": 0,
+    "invalid_label_lines": 0,
+    "out_of_bounds_lines": 0,
+    "empty_label_files": 0,
+    "removed_empty_pairs": 0,
+    "exact_duplicate_groups": 1,
+    "cross_split_leakage_groups": 0
+  },
+  "class_counts": {
+    "train": {
+      "0": 24036,
+      "1": 12839,
+      "2": 3586,
+      "3": 28268,
+      "4": 18401,
+      "5": 24906,
+      "6": 3358
+    },
+    "valid": {
+      "0": 814,
+      "1": 446,
+      "2": 155,
+      "3": 977,
+      "4": 541,
+      "5": 893,
+      "6": 108
+    },
+    "test": {
+      "0": 510,
+      "1": 284,
+      "2": 71,
+      "3": 626,
+      "4": 414,
+      "5": 545,
+      "6": 69
+    }
+  },
+  "train_imbalance_ratio": 8.42,
+  "chart_path": "reports/eda/ppe-construction-safety-v1_class_balance.png"
+}

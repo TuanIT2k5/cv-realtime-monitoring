@@ -1,0 +1,61 @@
+# Cấu hình Huấn luyện & Pipeline Data Augmentation chuẩn cho YOLOv8 / YOLOv11 (T1.4 & Sprint 2)
+# Áp dụng cho cả môi trường Local (RTX 3050 4GB VRAM) và Google Colab (T4 15GB VRAM).
+
+common:
+  model_arch: "yolo11s.pt"     # Cân bằng tối ưu mAP và tốc độ >= 30 FPS
+  epochs: 80
+  patience: 20                 # Early Stopping sau 20 epochs không cải thiện mAP
+  optimizer: "auto"
+  lr0: 0.01
+  lrf: 0.01
+  cos_lr: true                 # Cosine Learning Rate Scheduler
+  amp: true                    # Mixed Precision (FP16) tiết kiệm VRAM và tăng tốc train
+  workers: 4
+  seed: 42
+
+  # Pipeline Data Augmentation sát điều kiện CCTV thực tế (ánh sáng ngược, trời tối, camera rung)
+  augmentation:
+    # 1. Biến đổi màu sắc & độ sáng (Brightness / Contrast / Hue)
+    hsv_h: 0.015               # Dịch chuyển sắc độ nhẹ
+    hsv_s: 0.7                 # Thay đổi độ bão hòa màu (mưa/nắng/đèn đường)
+    hsv_v: 0.45                # Thay đổi độ sáng (ngược sáng, chiều tối, bóng râm)
+
+    # 2. Biến đổi hình học (góc quay CCTV, khoảng cách)
+    degrees: 5.0               # Xoay nhẹ ±5° mô phỏng camera gắn nghiêng
+    translate: 0.1             # Tịnh tiến 10%
+    scale: 0.5                 # Co giãn 50% giúp học tốt vật thể xa/gần
+    shear: 2.0
+    perspective: 0.0005        # Biến dạng phối cảnh nhẹ
+    fliplr: 0.5                # Lật ngang 50%
+    flipud: 0.0                # Không lật dọc (xe/người luôn đứng thuận chiều)
+
+    # 3. Augmentation nâng cao chống mất cân bằng lớp (Imbalance)
+    mosaic: 1.0                # Ghép 4 ảnh tăng mật độ vật thể & học vật thể nhỏ
+    close_mosaic: 10           # Tắt Mosaic ở 10 epochs cuối để hội tụ bounding box chuẩn
+    mixup: 0.1                 # Trộn ảnh nhẹ giảm overfitting
+    copy_paste: 0.1            # Hữu ích cho lớp thiểu số (Non-Helmet, passenger_car)
+    erasing: 0.15              # Che khuất ngẫu nhiên mô phỏng vật thể bị chắn một phần
+
+    # 4. Albumentations mở rộng (Blur & Noise mô phỏng camera rung / nhiễu ban đêm)
+    albumentations:
+      motion_blur_p: 0.15
+      blur_limit: 5
+      gaussian_noise_p: 0.10
+      random_brightness_contrast_p: 0.25
+
+profiles:
+  traffic:
+    data_yaml: "data/datasets/traffic-detection-v1/data.yaml"
+    project: "runs/traffic"
+    name: "yolo11s_traffic_v1"
+    imgsz: 640
+    batch_local_4gb: 8         # An toàn cho RTX 3050 4GB VRAM
+    batch_colab_t4: 32         # Tối ưu cho Google Colab T4 15GB VRAM
+
+  ppe:
+    data_yaml: "data/datasets/ppe-construction-safety-v1/data.yaml"
+    project: "runs/ppe"
+    name: "yolo11s_ppe_v1"
+    imgsz: 640                 # Có thể nâng lên 1280 ở T2.3 để tăng Recall mũ bảo hộ nhỏ ở xa
+    batch_local_4gb: 8
+    batch_colab_t4: 32

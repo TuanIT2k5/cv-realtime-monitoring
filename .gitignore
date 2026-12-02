@@ -17,6 +17,8 @@ data/datasets/
 data/raw_videos/*.mp4
 data/raw_videos/*.avi
 data/raw_videos/*.mkv
+data/raw_videos/*.webm
+data/raw_videos/*.crdownload
 data/violation_snapshots/*.jpg
 data/violation_snapshots/*.png
 

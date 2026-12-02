@@ -1,0 +1,67 @@
+{
+  "dataset": "traffic-detection-v1",
+  "nc": 4,
+  "names": {
+    "0": "car",
+    "1": "container",
+    "2": "motorbike",
+    "3": "passenger_car"
+  },
+  "overview": [
+    {
+      "split": "train",
+      "images": 20706,
+      "labels": 20706,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "empty_labels": 0
+    },
+    {
+      "split": "valid",
+      "images": 1972,
+      "labels": 1972,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "empty_labels": 0
+    },
+    {
+      "split": "test",
+      "images": 986,
+      "labels": 986,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "empty_labels": 0
+    }
+  ],
+  "integrity": {
+    "corrupt_images": 0,
+    "invalid_label_lines": 0,
+    "out_of_bounds_lines": 0,
+    "empty_label_files": 0,
+    "removed_empty_pairs": 0,
+    "exact_duplicate_groups": 0,
+    "cross_split_leakage_groups": 0
+  },
+  "class_counts": {
+    "train": {
+      "0": 47505,
+      "1": 26586,
+      "2": 146220,
+      "3": 11796
+    },
+    "valid": {
+      "0": 4357,
+      "1": 2380,
+      "2": 13865,
+      "3": 1149
+    },
+    "test": {
+      "0": 2151,
+      "1": 1277,
+      "2": 6657,
+      "3": 514
+    }
+  },
+  "train_imbalance_ratio": 12.4,
+  "chart_path": "reports/eda/traffic-detection-v1_class_balance.png"
+}

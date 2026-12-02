@@ -21,5 +21,6 @@ python-multipart>=0.0.12
 sqlalchemy>=2.0.35
 aiosqlite>=0.20.0
 
-# Utilities
+# Utilities & Testing
 python-dotenv>=1.0.1
+pytest>=8.3.0

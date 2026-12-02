@@ -1,0 +1,52 @@
+{
+  "dataset": "traffic-detection-v1",
+  "split_mode": "video",
+  "target_ratios": [
+    0.7,
+    0.2,
+    0.1
+  ],
+  "seed": 42,
+  "total_images": 23664,
+  "total_groups": 10,
+  "moved_pairs": 9501,
+  "splits": {
+    "train": {
+      "images": 15490,
+      "ratio_pct": 65.46,
+      "num_groups": 7,
+      "groups": [
+        "cam_02",
+        "cam_03",
+        "cam_04",
+        "cam_07",
+        "cam_08",
+        "cam_09",
+        "cam_10"
+      ]
+    },
+    "valid": {
+      "images": 5325,
+      "ratio_pct": 22.5,
+      "num_groups": 2,
+      "groups": [
+        "cam_05",
+        "cam_06"
+      ]
+    },
+    "test": {
+      "images": 2849,
+      "ratio_pct": 12.04,
+      "num_groups": 1,
+      "groups": [
+        "cam_01"
+      ]
+    }
+  },
+  "verified_leakage": {
+    "train_valid_overlap": 0,
+    "train_test_overlap": 0,
+    "valid_test_overlap": 0
+  },
+  "data_yaml_valid": true
+}
