@@ -167,8 +167,17 @@ class ObjectTracker:
         show_boxes: bool = True,
         show_labels: bool = True,
         show_traces: bool = True,
+        label_style_fn=None,
     ) -> np.ndarray:
-        """Vẽ Corner Box, nhãn `#ID class conf` và quỹ đạo di chuyển (`TraceAnnotator`) lên khung hình."""
+        """Vẽ Corner Box, nhãn `#ID class conf` và quỹ đạo di chuyển (`TraceAnnotator`) lên khung hình.
+
+        Nếu truyền `label_style_fn` (ví dụ `detector.get_label_style`), hộp và nhãn sẽ tự tô màu theo nhóm:
+          - An toàn (`safe`): Corner Box Xanh lá `#10B981`, dày 2px.
+          - Cảnh báo (`warning`): Box Vàng cam `#F59E0B`, dày 2px.
+          - Vi phạm (`violation`): Box Đỏ `#EF4444`, dày 3px, nhãn nền đỏ chữ trắng đậm.
+        """
+        import cv2
+
         annotated = frame.copy()
         if detections is None or len(detections) == 0:
             return annotated
@@ -176,17 +185,61 @@ class ObjectTracker:
         if show_traces and detections.tracker_id is not None:
             annotated = self.trace_annotator.annotate(scene=annotated, detections=detections)
 
-        if show_boxes:
-            annotated = self.box_annotator.annotate(scene=annotated, detections=detections)
+        if label_style_fn is None:
+            if show_boxes:
+                annotated = self.box_annotator.annotate(scene=annotated, detections=detections)
+            if show_labels:
+                labels = []
+                for idx in range(len(detections)):
+                    tid = int(detections.tracker_id[idx]) if detections.tracker_id is not None else -1
+                    cid = int(detections.class_id[idx]) if detections.class_id is not None else -1
+                    conf = float(detections.confidence[idx]) if detections.confidence is not None else 0.0
+                    cname = class_names.get(cid, str(cid)) if class_names else str(cid)
+                    labels.append(f"#{tid} {cname} {conf:.2f}")
+                annotated = self.label_annotator.annotate(scene=annotated, detections=detections, labels=labels)
+            return annotated
 
-        if show_labels:
-            labels = []
-            for idx in range(len(detections)):
-                tid = int(detections.tracker_id[idx]) if detections.tracker_id is not None else -1
-                cid = int(detections.class_id[idx]) if detections.class_id is not None else -1
-                conf = float(detections.confidence[idx]) if detections.confidence is not None else 0.0
-                cname = class_names.get(cid, str(cid)) if class_names else str(cid)
-                labels.append(f"#{tid} {cname} {conf:.2f}")
-            annotated = self.label_annotator.annotate(scene=annotated, detections=detections, labels=labels)
+        # Vẽ phân cấp màu sắc ngữ nghĩa chuẩn Control Room (§7.4)
+        for idx in range(len(detections)):
+            x1, y1, x2, y2 = map(int, detections.xyxy[idx])
+            tid = int(detections.tracker_id[idx]) if detections.tracker_id is not None else -1
+            cid = int(detections.class_id[idx]) if detections.class_id is not None else -1
+            conf = float(detections.confidence[idx]) if detections.confidence is not None else 0.0
+            cname = class_names.get(cid, str(cid)) if class_names else str(cid)
+            style = label_style_fn(cid)
+
+            if show_boxes:
+                if style.group == "violation":
+                    # Box vi phạm: viền đỏ liền nét đậm 3px nổi bật tức thì
+                    cv2.rectangle(annotated, (x1, y1), (x2, y2), style.bgr_color, style.thickness)
+                else:
+                    # Box an toàn/cảnh báo: Corner Box 4 góc thoáng khung hình
+                    cl = max(8, min(16, (x2 - x1) // 4, (y2 - y1) // 4))
+                    c, t = style.bgr_color, style.thickness
+                    cv2.line(annotated, (x1, y1), (x1 + cl, y1), c, t)
+                    cv2.line(annotated, (x1, y1), (x1, y1 + cl), c, t)
+                    cv2.line(annotated, (x2, y1), (x2 - cl, y1), c, t)
+                    cv2.line(annotated, (x2, y1), (x2, y1 + cl), c, t)
+                    cv2.line(annotated, (x1, y2), (x1 + cl, y2), c, t)
+                    cv2.line(annotated, (x1, y2), (x1, y2 - cl), c, t)
+                    cv2.line(annotated, (x2, y2), (x2 - cl, y2), c, t)
+                    cv2.line(annotated, (x2, y2), (x2, y2 - cl), c, t)
+
+            if show_labels:
+                tag = f"#{tid} {cname.upper() if style.group == 'violation' else cname} {conf:.2f}"
+                (tw, th), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 1)
+                bg_col = style.bgr_color if style.group in ("violation", "warning") else (59, 41, 30)  # #1E293B
+                ty1 = max(0, y1 - th - 8)
+                cv2.rectangle(annotated, (x1, ty1), (x1 + tw + 8, ty1 + th + 6), bg_col, -1)
+                cv2.putText(
+                    annotated,
+                    tag,
+                    (x1 + 4, ty1 + th + 2),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.48,
+                    (252, 250, 248),
+                    1 if style.group != "violation" else 2,
+                    cv2.LINE_AA,
+                )
 
         return annotated

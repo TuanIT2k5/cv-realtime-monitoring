@@ -1,0 +1,113 @@
+{
+  "timestamp": "2026-12-04 20:52:25",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "imgsz_experiment": [
+    {
+      "imgsz": 640,
+      "mAP50": 0.9402,
+      "mAP50_95": 0.713,
+      "precision": 0.9498,
+      "recall": 0.8936,
+      "non_helmet_recall": 0.855,
+      "gloves_recall": 0.8955,
+      "bare_arms_recall": 0.7332,
+      "inference_ms_b1": 11.12,
+      "inference_fps_b1": 89.9,
+      "peak_vram_mb": 482.2
+    },
+    {
+      "imgsz": 1280,
+      "mAP50": 0.8774,
+      "mAP50_95": 0.5587,
+      "precision": 0.8703,
+      "recall": 0.8195,
+      "non_helmet_recall": 0.7684,
+      "gloves_recall": 0.8284,
+      "bare_arms_recall": 0.552,
+      "inference_ms_b1": 25.05,
+      "inference_fps_b1": 39.9,
+      "peak_vram_mb": 928.9
+    }
+  ],
+  "tracker_experiment": [
+    {
+      "scenario": "PPE Site (ppe_site_1.mp4)",
+      "frames": 150,
+      "tracker": "bytetrack",
+      "unique_ids": 7,
+      "short_fragment_ids_le3": 0,
+      "avg_track_lifespan_frames": 70.29,
+      "max_track_lifespan_frames": 150,
+      "avg_active_objects": 3.28,
+      "tracker_overhead_ms": 1.0,
+      "det_plus_trk_fps": 45.2
+    },
+    {
+      "scenario": "PPE Site (ppe_site_1.mp4)",
+      "frames": 150,
+      "tracker": "botsort",
+      "unique_ids": 7,
+      "short_fragment_ids_le3": 0,
+      "avg_track_lifespan_frames": 70.29,
+      "max_track_lifespan_frames": 150,
+      "avg_active_objects": 3.28,
+      "tracker_overhead_ms": 12.35,
+      "det_plus_trk_fps": 29.9
+    },
+    {
+      "scenario": "Crowded Scene (crowd_angle_square.mp4)",
+      "frames": 150,
+      "tracker": "bytetrack",
+      "unique_ids": 6,
+      "short_fragment_ids_le3": 0,
+      "avg_track_lifespan_frames": 15.5,
+      "max_track_lifespan_frames": 38,
+      "avg_active_objects": 0.62,
+      "tracker_overhead_ms": 0.57,
+      "det_plus_trk_fps": 28.4
+    },
+    {
+      "scenario": "Crowded Scene (crowd_angle_square.mp4)",
+      "frames": 150,
+      "tracker": "botsort",
+      "unique_ids": 6,
+      "short_fragment_ids_le3": 0,
+      "avg_track_lifespan_frames": 15.5,
+      "max_track_lifespan_frames": 38,
+      "avg_active_objects": 0.62,
+      "tracker_overhead_ms": 25.84,
+      "det_plus_trk_fps": 16.5
+    },
+    {
+      "scenario": "Highway Traffic (traffic_highway_day.mp4)",
+      "frames": 150,
+      "tracker": "bytetrack",
+      "unique_ids": 8,
+      "short_fragment_ids_le3": 0,
+      "avg_track_lifespan_frames": 77.0,
+      "max_track_lifespan_frames": 150,
+      "avg_active_objects": 4.11,
+      "tracker_overhead_ms": 1.05,
+      "det_plus_trk_fps": 48.2
+    },
+    {
+      "scenario": "Highway Traffic (traffic_highway_day.mp4)",
+      "frames": 150,
+      "tracker": "botsort",
+      "unique_ids": 8,
+      "short_fragment_ids_le3": 0,
+      "avg_track_lifespan_frames": 77.12,
+      "max_track_lifespan_frames": 150,
+      "avg_active_objects": 4.11,
+      "tracker_overhead_ms": 12.15,
+      "det_plus_trk_fps": 31.4
+    }
+  ],
+  "recommendation": {
+    "model": "yolo11s (yolo11s_ppe_best.pt / yolo11s_traffic_best.pt)",
+    "imgsz": 640,
+    "imgsz_reason": "Model train ở 640 đạt mAP@0.5=0.9402 (vs 1280: 0.8774) với tốc độ nhanh hơn rõ rệt (89.9 FPS vs 39.9 FPS).",
+    "tracker": "bytetrack",
+    "tracker_reason": "ByteTrack cực nhẹ (overhead TB 0.87 ms/frame vs BoT-SORT 16.78 ms/frame do Optical Flow GMC), giữ FPS real-time ổn định cho camera cố định CCTV; giữ sẵn tùy chọn chuyển sang `botsort` trong model_config.yaml cho camera rung lắc."
+  }
+}

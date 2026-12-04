@@ -1,14 +1,18 @@
 """Wrapper cho mô hình phát hiện đối tượng (YOLOv8 / YOLOv11 / ONNX / TensorRT).
 
-Trả về đối tượng `supervision.Detections` chuẩn, hỗ trợ lọc theo Confidence, IoU,
-danh sách class (theo ID hoặc tên lớp), FP16 trên CUDA và cập nhật nóng tham số.
+Trả về đối tượng `supervision.Detections` chuẩn, hỗ trợ:
+  - Nạp linh hoạt trọng số theo profile (`ppe` / `traffic`) hoặc đổi nóng trọng số (`switch_weights`).
+  - Lọc theo Confidence, IoU và danh sách class (ID hoặc tên lớp).
+  - Ánh xạ màu sắc & mức độ nghiêm trọng theo nhóm nhãn (An toàn: Xanh lá `#10B981`,
+    Cảnh báo: Vàng cam `#F59E0B`, Vi phạm: Đỏ `#EF4444`, Trung tính: Cyan `#06B6D4`).
 """
 
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Generator, Iterable, Sequence
+from typing import Generator, Sequence
 
 import cv2
 import numpy as np
@@ -16,6 +20,31 @@ import supervision as sv
 import torch
 import yaml
 from ultralytics import YOLO
+
+
+@dataclass(frozen=True)
+class LabelStyle:
+    """Thông tin hiển thị & phân loại ngữ nghĩa cho một nhãn đối tượng."""
+
+    group: str          # "safe" | "warning" | "violation" | "neutral"
+    hex_color: str      # "#10B981" | "#F59E0B" | "#EF4444" | "#06B6D4"
+    bgr_color: tuple[int, int, int]
+    thickness: int
+    is_violation: bool
+
+
+DEFAULT_GROUP_COLORS: dict[str, tuple[str, int, bool]] = {
+    "safe": ("#10B981", 2, False),
+    "warning": ("#F59E0B", 2, True),
+    "violation": ("#EF4444", 3, True),
+    "neutral": ("#06B6D4", 2, False),
+}
+
+
+def hex_to_bgr(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return (b, g, r)
 
 
 class ObjectDetector:
@@ -29,48 +58,146 @@ class ObjectDetector:
         conf_threshold: float = 0.35,
         iou_threshold: float = 0.45,
         target_classes: Sequence[int | str] | None = None,
-        half: bool | None = None,
+        label_groups: dict[str, dict] | None = None,
+        profile_name: str = "default",
     ) -> None:
-        self.weights_path = str(weights_path)
+        self.profile_name = profile_name
         self.device = self._resolve_device(device)
         self.imgsz = int(imgsz)
         self.conf_threshold = float(conf_threshold)
         self.iou_threshold = float(iou_threshold)
-
-        # Tự động bật FP16 khi chạy PyTorch (.pt) trên GPU CUDA để tăng FPS
-        is_pt = self.weights_path.lower().endswith(".pt")
-        self.half = (self.device.startswith("cuda") and is_pt) if half is None else bool(half)
-
-        # Đảm bảo thư mục weights tồn tại nếu truyền đường dẫn tương đối như weights/yolo11s.pt
-        w_path = Path(self.weights_path)
-        if w_path.parent != Path("."):
-            w_path.parent.mkdir(parents=True, exist_ok=True)
-
-        self.model = YOLO(self.weights_path)
-        self._names: dict[int, str] = {int(k): str(v) for k, v in self.model.names.items()}
-        self._name_to_id: dict[str, int] = {v.lower(): k for k, v in self._names.items()}
-        self.target_class_ids: list[int] | None = self._resolve_target_classes(target_classes)
         self.last_inference_ms: float = 0.0
 
+        self._label_style_map: dict[str, LabelStyle] = {}
+        self._build_label_style_map(label_groups)
+
+        self.weights_path: str = ""
+        self.model: YOLO | None = None
+        self._names: dict[int, str] = {}
+        self._name_to_id: dict[str, int] = {}
+        self.target_class_ids: list[int] | None = None
+
+        self.switch_weights(weights_path=weights_path, target_classes=target_classes)
+
     @classmethod
-    def from_config(cls, config_path: str | Path) -> "ObjectDetector":
-        """Khởi tạo ObjectDetector trực tiếp từ file YAML (ví dụ `backend/configs/model_config.yaml`)."""
-        cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
-        m = cfg.get("model", {})
+    def from_config(
+        cls,
+        config_path: str | Path,
+        profile: str | None = None,
+    ) -> "ObjectDetector":
+        """Khởi tạo ObjectDetector từ `model_config.yaml`.
+
+        - Nếu `profile=None`: dùng khối `model:` mặc định (tương thích ngược Sprint 1).
+        - Nếu `profile="ppe"` hoặc `"traffic"`: nạp trọng số, ngưỡng & bảng màu của profile tương ứng
+          (tự fallback về `fallback_weights` nếu file trọng số fine-tune chưa tồn tại).
+        """
+        cfg_path = Path(config_path)
+        cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        base_model = cfg.get("model", {})
+        project_root = cfg_path.resolve().parents[2] if len(cfg_path.resolve().parents) >= 3 else Path.cwd()
+
+        if profile is None:
+            weights = base_model.get("weights_path", "weights/yolo11s.pt")
+            return cls(
+                weights_path=cls._resolve_weights_path(weights, project_root),
+                device=base_model.get("device", "cuda"),
+                imgsz=base_model.get("imgsz", 640),
+                conf_threshold=base_model.get("conf_threshold", 0.35),
+                iou_threshold=base_model.get("iou_threshold", 0.45),
+                target_classes=base_model.get("target_classes") or None,
+                profile_name="default",
+            )
+
+        profiles = cfg.get("profiles", {})
+        if profile not in profiles:
+            raise ValueError(f"Profile '{profile}' không tồn tại trong {cfg_path} (hợp lệ: {list(profiles.keys())})")
+
+        p = profiles[profile]
+        primary_w = cls._resolve_weights_path(p.get("weights_path", "weights/yolo11s.pt"), project_root)
+        fallback_w = cls._resolve_weights_path(p.get("fallback_weights", "weights/yolo11s.pt"), project_root)
+        chosen_w = primary_w if Path(primary_w).is_file() else fallback_w
+
         return cls(
-            weights_path=m.get("weights_path", "weights/yolo11s.pt"),
-            device=m.get("device", "cuda"),
-            imgsz=m.get("imgsz", 640),
-            conf_threshold=m.get("conf_threshold", 0.35),
-            iou_threshold=m.get("iou_threshold", 0.45),
-            target_classes=m.get("target_classes") or None,
+            weights_path=chosen_w,
+            device=base_model.get("device", "cuda"),
+            imgsz=p.get("imgsz", base_model.get("imgsz", 640)),
+            conf_threshold=p.get("conf_threshold", base_model.get("conf_threshold", 0.35)),
+            iou_threshold=p.get("iou_threshold", base_model.get("iou_threshold", 0.45)),
+            target_classes=p.get("target_classes") or None,
+            label_groups=p.get("label_groups"),
+            profile_name=profile,
         )
+
+    @staticmethod
+    def _resolve_weights_path(weights: str | Path, project_root: Path) -> str:
+        w = Path(weights)
+        if w.is_absolute() or w.is_file():
+            return str(w)
+        candidate = project_root / w
+        if candidate.is_file():
+            return str(candidate)
+        return str(w)
 
     @staticmethod
     def _resolve_device(device: str) -> str:
         if device.startswith("cuda") and not torch.cuda.is_available():
             return "cpu"
         return device
+
+    def _build_label_style_map(self, label_groups: dict[str, dict] | None) -> None:
+        self._label_style_map = {}
+        if not label_groups:
+            return
+        for group_name, group_cfg in label_groups.items():
+            default_hex, default_thick, default_viol = DEFAULT_GROUP_COLORS.get(group_name, ("#10B981", 2, False))
+            hex_col = str(group_cfg.get("color", default_hex))
+            style = LabelStyle(
+                group=group_name,
+                hex_color=hex_col,
+                bgr_color=hex_to_bgr(hex_col),
+                thickness=default_thick,
+                is_violation=default_viol,
+            )
+            for cls_name in group_cfg.get("classes", []):
+                self._label_style_map[str(cls_name).strip().lower()] = style
+
+    def get_label_style(self, class_id_or_name: int | str) -> LabelStyle:
+        """Trả về màu sắc & phân nhóm ngữ nghĩa (An toàn: Xanh lá, Vi phạm: Đỏ, Cảnh báo: Vàng cam)."""
+        if isinstance(class_id_or_name, int):
+            name = self._names.get(class_id_or_name, str(class_id_or_name))
+        else:
+            name = str(class_id_or_name)
+        key = name.strip().lower()
+        if key in self._label_style_map:
+            return self._label_style_map[key]
+        # Suy luận mặc định nếu nhãn chưa khai báo trong YAML
+        if any(tok in key for tok in ("non-", "no-", "no_", "violation", "overspeed")):
+            hex_c, thick, viol = DEFAULT_GROUP_COLORS["violation"]
+            return LabelStyle("violation", hex_c, hex_to_bgr(hex_c), thick, viol)
+        if "bare" in key:
+            hex_c, thick, viol = DEFAULT_GROUP_COLORS["warning"]
+            return LabelStyle("warning", hex_c, hex_to_bgr(hex_c), thick, viol)
+        hex_c, thick, viol = DEFAULT_GROUP_COLORS["safe"]
+        return LabelStyle("safe", hex_c, hex_to_bgr(hex_c), thick, viol)
+
+    def switch_weights(
+        self,
+        weights_path: str | Path,
+        target_classes: Sequence[int | str] | None = None,
+        label_groups: dict[str, dict] | None = None,
+    ) -> None:
+        """Tải linh hoạt file trọng số mới (`.pt` / `.onnx` / `.engine`) lúc chạy."""
+        self.weights_path = str(weights_path)
+        w_path = Path(self.weights_path)
+        if w_path.parent != Path("."):
+            w_path.parent.mkdir(parents=True, exist_ok=True)
+
+        self.model = YOLO(self.weights_path)
+        self._names = {int(k): str(v) for k, v in self.model.names.items()}
+        self._name_to_id = {v.lower(): k for k, v in self._names.items()}
+        if label_groups is not None:
+            self._build_label_style_map(label_groups)
+        self.target_class_ids = self._resolve_target_classes(target_classes)
 
     def _resolve_target_classes(self, target_classes: Sequence[int | str] | None) -> list[int] | None:
         """Quy đổi danh sách class (ID hoặc tên chuỗi) thành list[int] hợp lệ; None nghĩa là lấy tất cả."""
@@ -123,9 +250,10 @@ class ObjectDetector:
         """Chạy suy luận trên 1 khung hình BGR (OpenCV) và trả về đối tượng `sv.Detections` chuẩn."""
         if frame is None or frame.size == 0:
             raise ValueError("Khung hình đầu vào rỗng (None hoặc kích thước 0).")
+        assert self.model is not None
 
         t0 = time.perf_counter()
-        predict_kwargs = dict(
+        results = self.model.predict(
             source=frame,
             imgsz=self.imgsz,
             conf=self.conf_threshold,
@@ -134,11 +262,9 @@ class ObjectDetector:
             device=self.device,
             verbose=False,
         )
-        results = self.model.predict(**predict_kwargs)
         self.last_inference_ms = (time.perf_counter() - t0) * 1000.0
 
-        detections = sv.Detections.from_ultralytics(results[0])
-        return detections
+        return sv.Detections.from_ultralytics(results[0])
 
     def detect_image(self, image_path: str | Path) -> tuple[np.ndarray, sv.Detections]:
         """Đọc ảnh từ đường dẫn và trả về `(frame_bgr, sv.Detections)`."""
