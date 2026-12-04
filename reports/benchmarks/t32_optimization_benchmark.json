@@ -1,0 +1,76 @@
+{
+  "timestamp": "2026-12-04 21:37:52",
+  "frames": 150,
+  "imgsz": 640,
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_vram_mb": 4096,
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "os": "Windows 11",
+    "ort_providers": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "results": [
+    {
+      "backend": "ONNX Runtime (CPU)",
+      "model_file": "yolo11s_ppe_best.onnx",
+      "device": "cpu",
+      "frames": 150,
+      "inference_ms_mean": 96.82,
+      "inference_ms_p50": 90.79,
+      "inference_ms_p95": 134.85,
+      "inference_fps": 10.3,
+      "e2e_ms_mean": 120.32,
+      "e2e_fps": 8.3,
+      "vram_delta_mb": 29.0,
+      "gpu_total_used_mb": 1247.0
+    },
+    {
+      "backend": "ONNX Runtime GPU (CUDA)",
+      "model_file": "yolo11s_ppe_best.onnx",
+      "device": "0",
+      "frames": 150,
+      "inference_ms_mean": 109.3,
+      "inference_ms_p50": 106.96,
+      "inference_ms_p95": 129.34,
+      "inference_fps": 9.1,
+      "e2e_ms_mean": 112.56,
+      "e2e_fps": 8.9,
+      "vram_delta_mb": 0.0,
+      "gpu_total_used_mb": 1266.0
+    },
+    {
+      "backend": "PyTorch .pt (CUDA FP32)",
+      "model_file": "yolo11s_ppe_best.pt",
+      "device": "0",
+      "frames": 150,
+      "inference_ms_mean": 10.31,
+      "inference_ms_p50": 9.96,
+      "inference_ms_p95": 12.78,
+      "inference_fps": 97.0,
+      "e2e_ms_mean": 16.09,
+      "e2e_fps": 62.2,
+      "vram_delta_mb": 93.9,
+      "gpu_total_used_mb": 1374.0
+    },
+    {
+      "backend": "PyTorch .pt (CUDA FP16)",
+      "model_file": "yolo11s_ppe_best.pt",
+      "device": "0",
+      "frames": 150,
+      "inference_ms_mean": 11.02,
+      "inference_ms_p50": 10.62,
+      "inference_ms_p95": 14.09,
+      "inference_fps": 90.8,
+      "e2e_ms_mean": 16.91,
+      "e2e_fps": 59.1,
+      "vram_delta_mb": 68.6,
+      "gpu_total_used_mb": 1340.0
+    }
+  ],
+  "best_inference_fps": 97.0,
+  "best_e2e_fps": 62.2
+}
