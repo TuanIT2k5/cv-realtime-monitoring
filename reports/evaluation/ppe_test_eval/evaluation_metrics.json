@@ -1,0 +1,106 @@
+{
+  "timestamp": "2026-12-04 20:43:00",
+  "name": "ppe_test_eval",
+  "weights": "weights/yolo11s_ppe_best.pt",
+  "data_yaml": "data/datasets/ppe-construction-safety-v1/data.yaml",
+  "split": "test",
+  "imgsz": 640,
+  "overall_metrics": {
+    "precision": 0.9498,
+    "recall": 0.8936,
+    "f1": 0.9208,
+    "mAP50": 0.9402,
+    "mAP50_95": 0.713
+  },
+  "per_class_metrics": [
+    {
+      "class_id": 0,
+      "class_name": "Gloves",
+      "precision": 0.9684,
+      "recall": 0.8955,
+      "mAP50": 0.9444,
+      "mAP50_95": 0.6711
+    },
+    {
+      "class_id": 1,
+      "class_name": "Helmet",
+      "precision": 0.9632,
+      "recall": 0.9474,
+      "mAP50": 0.9764,
+      "mAP50_95": 0.7313
+    },
+    {
+      "class_id": 2,
+      "class_name": "Non-Helmet",
+      "precision": 0.9208,
+      "recall": 0.855,
+      "mAP50": 0.9088,
+      "mAP50_95": 0.7063
+    },
+    {
+      "class_id": 3,
+      "class_name": "Person",
+      "precision": 0.9411,
+      "recall": 0.9419,
+      "mAP50": 0.9672,
+      "mAP50_95": 0.8033
+    },
+    {
+      "class_id": 4,
+      "class_name": "Shoes",
+      "precision": 0.9759,
+      "recall": 0.9152,
+      "mAP50": 0.9585,
+      "mAP50_95": 0.7119
+    },
+    {
+      "class_id": 5,
+      "class_name": "Vest",
+      "precision": 0.9426,
+      "recall": 0.9674,
+      "mAP50": 0.9823,
+      "mAP50_95": 0.8218
+    },
+    {
+      "class_id": 6,
+      "class_name": "bare-arms",
+      "precision": 0.9364,
+      "recall": 0.7332,
+      "mAP50": 0.8436,
+      "mAP50_95": 0.5452
+    }
+  ],
+  "error_analysis": {
+    "total_test_images": 1044,
+    "images_with_errors": 595,
+    "conf_threshold": 0.35,
+    "iou_match_threshold": 0.5,
+    "total_fn": 908,
+    "total_fp": 676,
+    "fn_by_class": {
+      "Gloves": 251,
+      "Shoes": 170,
+      "Person": 167,
+      "bare-arms": 128,
+      "Vest": 72,
+      "Non-Helmet": 64,
+      "Helmet": 56
+    },
+    "fp_by_class": {
+      "Person": 217,
+      "Vest": 173,
+      "Gloves": 97,
+      "Helmet": 62,
+      "Shoes": 53,
+      "bare-arms": 37,
+      "Non-Helmet": 37
+    },
+    "error_grid_path": "C:/Users/Asus/Desktop/AI Learn/Project AI/1-Yolo/cv-realtime-monitoring/reports/evaluation/ppe_test_eval/error_analysis_grid.png"
+  },
+  "dod_check": {
+    "map50_pass": true,
+    "violation_class": "Non-Helmet",
+    "violation_recall": 0.855,
+    "violation_recall_pass": true
+  }
+}

@@ -1,15 +1,62 @@
-# Cấu hình mô hình AI, Tracker và Bộ lọc chống báo động giả
+# Cấu hình mô hình AI, Tracker, Ánh xạ màu sắc theo nhóm nhãn & Chống báo động giả (T2.4)
 
+active_profile: "ppe"                # "ppe" | "traffic"
+
+# Cấu hình mặc định (tương thích ngược với Sprint 1)
 model:
-  weights_path: "weights/yolo11s.pt" # Có thể đổi sang .onnx hoặc .engine sau khi export
+  weights_path: "weights/yolo11s.pt"
   device: "cuda"                     # "cuda" | "cpu"
-  imgsz: 640                         # 640 hoặc 1280 (cho vật thể nhỏ ở xa)
+  imgsz: 640                         # Chốt tối ưu từ thử nghiệm T2.3 (89.9 FPS, mAP@0.5=0.9402)
   conf_threshold: 0.35
   iou_threshold: 0.45
-  target_classes: []                 # Ví dụ giao thông COCO: ["car", "motorcycle", "bus", "truck", "person"]
+  target_classes: []
+
+# Cấu hình linh hoạt theo từng bài toán (nạp qua ObjectDetector.from_config(..., profile="ppe"|"traffic"))
+profiles:
+  ppe:
+    weights_path: "weights/yolo11s_ppe_best.pt"
+    fallback_weights: "weights/yolo11s.pt"
+    imgsz: 640
+    conf_threshold: 0.30             # Ưu tiên Recall cao cho Non-Helmet, chống nhiễu bằng Debouncing
+    iou_threshold: 0.45
+    target_classes: []
+    label_groups:
+      safe:
+        color: "#10B981"             # Xanh lá (An toàn / Đạt chuẩn)
+        classes: ["Helmet", "Vest", "Gloves", "Shoes", "Hardhat", "Safety Vest"]
+      warning:
+        color: "#F59E0B"             # Vàng cam (Cảnh báo mức trung bình)
+        classes: ["bare-arms", "NO-Safety Vest", "NO-Mask"]
+      violation:
+        color: "#EF4444"             # Đỏ đậm (Vi phạm nặng -> kích hoạt cảnh báo)
+        classes: ["Non-Helmet", "NO-Hardhat"]
+      neutral:
+        color: "#06B6D4"             # Cyan (Đối tượng trung tính)
+        classes: ["Person", "person"]
+
+  traffic:
+    weights_path: "weights/yolo11s_traffic_best.pt"
+    fallback_weights: "weights/yolo11s.pt"
+    imgsz: 640
+    conf_threshold: 0.35
+    iou_threshold: 0.45
+    target_classes: []
+    label_groups:
+      safe:
+        color: "#10B981"             # Xanh lá (Phương tiện lưu thông bình thường)
+        classes: ["car", "motorbike", "motorcycle", "passenger_car", "bus", "truck", "container"]
+      warning:
+        color: "#F59E0B"
+        classes: []
+      violation:
+        color: "#EF4444"
+        classes: ["overspeed", "wrong_way"]
+      neutral:
+        color: "#06B6D4"
+        classes: ["person", "Person"]
 
 tracker:
-  type: "bytetrack"                  # "bytetrack" | "botsort"
+  type: "bytetrack"                  # Chốt tối ưu từ T2.3 (~0.87ms/frame); hỗ trợ đổi sang "botsort"
   track_buffer: 30
   match_thresh: 0.8
 

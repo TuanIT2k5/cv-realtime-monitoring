@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-12-04 17:55:50",
+  "profile": "ppe",
+  "env": "local",
+  "model_arch": "yolo11s.pt",
+  "epochs_configured": 60,
+  "patience": 20,
+  "imgsz": 640,
+  "batch": 8,
+  "save_dir": "C:/Users/Asus/Desktop/AI Learn/Project AI/1-Yolo/cv-realtime-monitoring/runs/ppe/yolo11s_ppe_v1",
+  "best_weights_path": "C:/Users/Asus/Desktop/AI Learn/Project AI/1-Yolo/cv-realtime-monitoring/weights/yolo11s_ppe_best.pt",
+  "loss_plot_path": "C:/Users/Asus/Desktop/AI Learn/Project AI/1-Yolo/cv-realtime-monitoring/runs/ppe/yolo11s_ppe_v1/results.png",
+  "confusion_matrix_path": "C:/Users/Asus/Desktop/AI Learn/Project AI/1-Yolo/cv-realtime-monitoring/runs/ppe/yolo11s_ppe_v1/confusion_matrix.png",
+  "metrics": {
+    "metrics/precision(B)": 0.9304,
+    "metrics/recall(B)": 0.8914,
+    "metrics/mAP50(B)": 0.9362,
+    "metrics/mAP50-95(B)": 0.7013,
+    "fitness": 0.7013
+  }
+}
