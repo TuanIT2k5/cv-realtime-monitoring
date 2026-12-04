@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-12-04 21:26:08",
+  "source_weights": "weights/yolo11s_ppe_best.pt",
+  "imgsz": 640,
+  "ort_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "tensorrt_available": false,
+  "exported": {
+    "onnx": {
+      "path": "weights/yolo11s_ppe_best.onnx",
+      "size_mb": 36.18
+    }
+  },
+  "verification": {
+    "pytorch_pt": {
+      "mAP50": 0.9402,
+      "source": "provided_baseline"
+    },
+    "onnx": {
+      "device_used": "cpu",
+      "mAP50": 0.94,
+      "mAP50_95": 0.6587,
+      "precision": 0.9516,
+      "recall": 0.8931,
+      "map50_drop_vs_pt": 0.0002,
+      "dod_pass_drop_le_0_5pct": true
+    }
+  }
+}
